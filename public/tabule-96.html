@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+  <title>Mirovice – Tablet</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #1565c0;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Hlavička — vlevo název, vpravo hodiny + info o aktualizaci */
+    .hlavicka {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      padding: 1.6vh 2vw;
+      border-bottom: 0.3vh solid rgba(255,255,255,0.2);
+    }
+    .nazev { font-size: 4.6vw; font-weight: 800; line-height: 1; }
+    .nazev-en { font-size: 2.6vw; font-weight: 400; color: rgba(255,255,255,0.7); margin-left: 0.6vw; }
+    .pravo { text-align: right; }
+    .clock { font-size: 4.4vw; font-weight: 700; letter-spacing: .15vw; font-variant-numeric: tabular-nums; line-height: 1; }
+    .akt { font-size: 1.4vw; color: rgba(255,255,255,0.65); margin-top: 0.6vh; display: flex; align-items: center; justify-content: flex-end; gap: 0.5vw; }
+    .dot { width: 0.9vw; height: 0.9vw; border-radius: 50%; background: #00e676; flex-shrink: 0; }
+
+    /* Mimořádnosti */
+    .banner-mim { display: none; background: #b71c1c; border-bottom: 0.3vh solid #ff5252; padding: 1.2vh 2vw; font-size: 1.8vw; font-weight: 600; }
+    .banner-info { display: none; background: #0d47a1; border-bottom: 0.3vh solid #4fa8e8; padding: 1.2vh 2vw; font-size: 1.8vw; font-weight: 600; }
+
+    /* Záhlaví sloupců — procentuální šířky, vždy se vejde */
+    .thead, .spoj {
+      display: grid;
+      grid-template-columns: 9.2% 12.6% 15.5% 7.3% 23.3% 19.4% 9.7%;
+      column-gap: 0.5%;
+      align-items: center;
+      padding: 0 2vw;
+    }
+    .thead {
+      padding-top: 0.8vh; padding-bottom: 0.8vh;
+      background: rgba(0,0,0,0.25);
+      border-bottom: 0.2vh solid rgba(255,255,255,0.15);
+    }
+    .th { font-size: 1.4vw; font-weight: 700; color: rgba(255,255,255,0.65); text-transform: uppercase; letter-spacing: .05vw; }
+    .th small { display: block; font-size: 1.1vw; font-weight: 400; color: rgba(255,255,255,0.35); text-transform: none; }
+
+    .spoj { padding-top: 2.2vh; padding-bottom: 2.2vh; border-bottom: 0.15vh solid rgba(255,255,255,0.08); }
+    .spoj:nth-child(even) { background: rgba(0,0,0,0.14); }
+    .spoj.zpozden { background: rgba(140,0,0,0.45) !important; }
+    .spoj.zruseno { opacity: .6; }
+
+    .s-cas { font-size: 3.1vw; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .s-zpozd { font-size: 2.4vw; font-weight: 700; line-height: 1.25; }
+    .male { color: #ffee58; }
+    .velke { color: #ff5252; }
+    .s-zpozd small { font-size: 1.5vw; font-weight: 600; }
+    .s-vlak { font-size: 1.7vw; font-weight: 700; line-height: 1.3; }
+    .s-vlak span { opacity: 0.5; font-weight: 400; font-size: 1.4vw; }
+    .s-linka { font-size: 2.6vw; font-weight: 900; }
+    .s-cil { font-size: 2.6vw; font-weight: 800; text-transform: uppercase; letter-spacing: .02vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .s-pres { font-size: 1.4vw; color: rgba(255,255,255,0.78); line-height: 1.35; font-weight: 600; }
+    .s-kolej { text-align: center; }
+    .kolej-text { color: #fff; font-weight: 800; font-size: 2.1vw; }
+    .kdash { color: rgba(255,255,255,0.3); font-size: 2vw; }
+
+    .prazdny { text-align: center; padding: 6vh 2vw; color: rgba(255,255,255,0.4); font-size: 2.2vw; text-transform: uppercase; letter-spacing: .2vw; }
+
+    @keyframes blik { 0%,49%{opacity:1} 50%,100%{opacity:0.15} }
+    .spoj.bliká { animation: blik 0.8s step-end infinite; }
+
+    .patička {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      text-align: center;
+      padding: 1vh 0;
+      font-size: 1.6vw;
+      font-weight: 600;
+      letter-spacing: 0.15vw;
+      color: rgba(255,255,255,0.55);
+      text-transform: uppercase;
+      background: rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hlavicka">
+    <div>
+      <span class="nazev">Odjezd</span><span class="nazev-en">/ Departure</span>
+    </div>
+    <div class="pravo">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="akt"><span class="dot" id="dot"></span><span id="akt">Načítám…</span></div>
+    </div>
+  </div>
+
+  <div id="banner-mim" class="banner-mim"><strong style="color:#ffcdd2;margin-right:0.5vw;letter-spacing:.1vw">⚠ MIMOŘÁDNOST:</strong><span id="banner-mim-text"></span></div>
+  <div id="banner-info" class="banner-info"><strong style="color:#bbdefb;margin-right:0.5vw;letter-spacing:.1vw">ℹ INFO:</strong><span id="banner-info-text"></span></div>
+
+  <div class="thead">
+    <div class="th">Pravidelný<small>Time</small></div>
+    <div class="th">Zpoždění<small>Delay</small></div>
+    <div class="th">Vlak<small>Train</small></div>
+    <div class="th">Linka<small>Line</small></div>
+    <div class="th">Cíl<small>Destination</small></div>
+    <div class="th">Přes<small>via</small></div>
+    <div class="th" style="text-align:center">Kolej<small>Track</small></div>
+  </div>
+
+  <div id="spoje"><div class="prazdny">Načítám data…</div></div>
+
+<script>
+  function updateClock() {
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString('cs-CZ');
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function casRealHTML(s) {
+    if (s.zruseno) return '<span class="velke">ZRUŠENO</span>';
+    if (s.zpozdeniMin === 0) return '';
+    const cls = s.zpozdeniMin <= 5 ? 'male' : 'velke';
+    return '<span class="' + cls + '">' + (s.casReal || s.cas) + '</span><br><small class="' + cls + '">(+' + s.zpozdeniMin + "')</small>";
+  }
+
+  function render(spoje) {
+    const el = document.getElementById('spoje');
+    if (!spoje || spoje.length === 0) {
+      el.innerHTML = '<div class="prazdny">Žádné spoje</div>';
+      return;
+    }
+    el.innerHTML = spoje.slice(0, 5).map(function(s) {
+      const cr = (s.casReal && /^\d{1,2}:\d{2}$/.test(s.casReal)) ? s.casReal : s.cas;
+      const cls = s.zruseno ? 'zruseno' : s.zpozdeniMin > 0 ? 'zpozden' : '';
+      const kolej = (s.kolej && s.kolej !== '-')
+        ? '<span class="kolej-text">' + s.kolej + '</span>'
+        : '<span class="kdash">–</span>';
+      const vlakM = s.vlak.match(/^([A-Za-zá-žÁ-Ž]+\s*\d+)\s*([A-Za-zá-žÁ-Ž]+)$/);
+      const vlakHTML = vlakM
+        ? '<strong>' + vlakM[1] + '</strong> <span>/ ' + vlakM[2] + '</span>'
+        : '<strong>' + s.vlak + '</strong>';
+      const linka = s.linka || (/^Os/i.test(s.vlak) ? 'S66' : /^R\s/i.test(s.vlak) ? 'R26' : '');
+      return '<div class="spoj ' + cls + '" data-casreal="' + cr + '">'
+        + '<div class="s-cas">' + s.cas + '</div>'
+        + '<div class="s-zpozd">' + casRealHTML(s) + '</div>'
+        + '<div class="s-vlak">' + vlakHTML + '</div>'
+        + '<div class="s-linka">' + linka + '</div>'
+        + '<div class="s-cil">' + s.stanice + '</div>'
+        + '<div class="s-pres">' + (s.pres || '') + '</div>'
+        + '<div class="s-kolej">' + kolej + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  async function nacti() {
+    try {
+      const r = await fetch('/api/vse');
+      const d = await r.json();
+      render(d.odjezdy || []);
+      document.getElementById('dot').style.background = d.chyba ? '#ff5252' : '#00e676';
+      const cas = d.aktualizovano ? new Date(d.aktualizovano).toLocaleTimeString('cs-CZ') : '–';
+      document.getElementById('akt').textContent = 'Aktualizováno ' + cas;
+
+      const zpravy = d.zpravy || [];
+      const mim = zpravy.filter(z => z.typ === 'mimoradnost');
+      const inf = zpravy.filter(z => z.typ === 'info');
+      const bm = document.getElementById('banner-mim');
+      const bi = document.getElementById('banner-info');
+      if (mim.length > 0) { document.getElementById('banner-mim-text').textContent = mim.map(z => z.text).join(' · '); bm.style.display = 'block'; } else { bm.style.display = 'none'; }
+      if (inf.length > 0) { document.getElementById('banner-info-text').textContent = inf.map(z => z.text).join(' · '); bi.style.display = 'block'; } else { bi.style.display = 'none'; }
+    } catch(e) {
+      document.getElementById('dot').style.background = '#ff5252';
+      document.getElementById('akt').textContent = 'Chyba připojení';
+    }
+  }
+
+  nacti();
+  setInterval(nacti, 30000);
+
+  setInterval(function() {
+    const ted = new Date();
+    const tedMin = ted.getHours() * 60 + ted.getMinutes();
+    document.querySelectorAll('.spoj').forEach(function(row) {
+      const cr = row.dataset.casreal || '';
+      if (!cr) return;
+      const p = cr.split(':').map(Number);
+      let diff = (p[0] * 60 + p[1]) - tedMin;
+      if (diff < -120) diff += 1440;
+      if (!row.classList.contains('zruseno') && diff >= 0 && diff <= 1) {
+        row.classList.add('bliká');
+      } else {
+        row.classList.remove('bliká');
+      }
+    });
+  }, 1000);
+</script>
+  <div class="patička">Testovací provoz</div>
+</body>
+</html>

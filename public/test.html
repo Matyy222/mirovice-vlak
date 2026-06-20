@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Test zobrazení – Mirovice</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #1565c0; color: #fff; font-family: Arial, sans-serif; min-height: 100vh; }
+    .top { display: flex; justify-content: flex-end; padding: 6px 20px 0; }
+    .clock { font-size: 48px; font-weight: 700; letter-spacing: 3px; font-variant-numeric: tabular-nums; }
+    .hlavicka { display: flex; align-items: center; gap: 10px; padding: 4px 20px 10px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .odjezd { font-size: 52px; font-weight: 800; }
+    .odjezd-en { font-size: 32px; font-weight: 400; color: rgba(255,255,255,0.7); margin-left: 6px; }
+    .aktualizovano { margin-left: auto; font-size: 13px; color: rgba(255,255,255,0.6); display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #00e676; }
+    .header {
+      display: grid;
+      grid-template-columns: 105px 150px 170px 80px 1fr 200px 80px;
+      padding: 6px 20px;
+      background: rgba(0,0,0,0.2);
+      gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .hcol { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.65); text-transform: uppercase; letter-spacing: .8px; }
+    .hcol small { display: block; font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.4); text-transform: none; }
+    .row {
+      display: grid;
+      grid-template-columns: 105px 150px 170px 80px 1fr 200px 80px;
+      padding: 13px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      gap: 8px;
+      align-items: center;
+    }
+    .row:nth-child(even) { background: rgba(0,0,0,0.14); }
+    .row.zpozden { background: rgba(120,0,0,0.4) !important; }
+    .rc { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .rz { font-size: 22px; font-weight: 700; }
+    .rz.male { color: #ffee58; }
+    .rz.velke { color: #ff5252; }
+    .rv { font-size: 17px; font-weight: 700; }
+    .rv span { opacity: 0.5; font-weight: 400; font-size: 14px; }
+    .rl { font-size: 22px; font-weight: 900; }
+    .rd { font-size: 22px; font-weight: 800; text-transform: uppercase; }
+    .rp { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.4; }
+    .rk { text-align: center; }
+    .kbox { display: inline-block; background: #f0c000; color: #002060; width: 36px; height: 36px; line-height: 36px; text-align: center; border-radius: 4px; font-size: 18px; font-weight: 900; }
+    .kdash { color: rgba(255,255,255,0.3); font-size: 18px; }
+    .test-badge {
+      background: #f0c000; color: #002060; text-align: center;
+      padding: 6px; font-size: 13px; font-weight: 700; letter-spacing: .5px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="test-badge">TESTOVACÍ STRÁNKA – zkontroluj čitelnost a šířku sloupců</div>
+
+<div class="top"><div class="clock">18:29:14</div></div>
+
+<div class="hlavicka">
+  <div>
+    <span class="odjezd">Odjezd</span>
+    <span class="odjezd-en">/ Departure</span>
+  </div>
+  <div class="aktualizovano">
+    <span class="dot"></span> Aktualizováno 18:27:41
+  </div>
+</div>
+
+<div class="header">
+  <div class="hcol">Pravidelný<small>Time</small></div>
+  <div class="hcol">Zpoždění<small>Delay</small></div>
+  <div class="hcol">Vlak<small>Train</small></div>
+  <div class="hcol">Linka<small>Line</small></div>
+  <div class="hcol">Cíl<small>Destination</small></div>
+  <div class="hcol">Přes<small>via</small></div>
+  <div class="hcol" style="text-align:center">Kolej<small>Track</small></div>
+</div>
+
+<div class="row zpozden">
+  <div class="rc">18:29</div>
+  <div class="rz velke">18:39<br><span style="font-size:15px">(+10')</span></div>
+  <div class="rv">R 1173 <span>/ ARR</span></div>
+  <div class="rl">R26</div>
+  <div class="rd">Praha hl.n.</div>
+  <div class="rp">Březnice, Příbram, Jince, Lochovice, Zdice, Beroun</div>
+  <div class="rk"><div class="kbox">2</div></div>
+</div>
+
+<div class="row zpozden">
+  <div class="rc">18:29</div>
+  <div class="rz male">18:34<br><span style="font-size:15px">(+5')</span></div>
+  <div class="rv">Os 7958 <span>/ ČD</span></div>
+  <div class="rl">S66</div>
+  <div class="rd">Protivín</div>
+  <div class="rp">Čimelice, Vráž u Písku, Číčová, Písek</div>
+  <div class="rk"><div class="kbox">3</div></div>
+</div>
+
+<div class="row">
+  <div class="rc">19:29</div>
+  <div class="rz"></div>
+  <div class="rv">R 1174 <span>/ ARR</span></div>
+  <div class="rl">R26</div>
+  <div class="rd">České Budějovice</div>
+  <div class="rp">Čimelice, Číčová, Písek</div>
+  <div class="rk"><span class="kdash">–</span></div>
+</div>
+
+<div class="row">
+  <div class="rc">19:29</div>
+  <div class="rz"></div>
+  <div class="rv">Os 7957 <span>/ ČD</span></div>
+  <div class="rl">S66</div>
+  <div class="rd">Březnice</div>
+  <div class="rp">Myslín, Dobrá Voda u Březnice</div>
+  <div class="rk"><span class="kdash">–</span></div>
+</div>
+
+<div class="row">
+  <div class="rc">20:29</div>
+  <div class="rz"></div>
+  <div class="rv">Os 7960 <span>/ ČD</span></div>
+  <div class="rl">S66</div>
+  <div class="rd">Protivín</div>
+  <div class="rp">Čimelice, Vráž u Písku, Číčová, Písek, Putim</div>
+  <div class="rk"><span class="kdash">–</span></div>
+</div>
+
+<div class="row">
+  <div class="rc">22:59</div>
+  <div class="rz"></div>
+  <div class="rv">Os 7961 <span>/ ČD</span></div>
+  <div class="rl">S66</div>
+  <div class="rd">Březnice</div>
+  <div class="rp">Myslín, Dobrá Voda u Březnice</div>
+  <div class="rk"><span class="kdash">–</span></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Náhled velikosti – Honor Pad X8a 11"</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #2d8a2d; }
+
+    /* 
+      Honor Pad X8a: 11", 1920x1200px, 207 PPI
+      Běžný monitor: ~96 DPI
+      Měřítko: 96/207 = 0.464
+      Tablet šířka: 1920 × 0.464 = 890px CSS pixelů
+      Tablet výška: 1200 × 0.464 = 557px CSS pixelů
+    */
+    .tablet {
+      position: absolute;
+      top: 0; left: 0;
+      width: 890px;
+      height: 557px;
+      background: #1565c0;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .top { display: flex; justify-content: flex-end; padding: 4px 14px 0; }
+    .clock { font-size: 28px; font-weight: 700; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+
+    .hlavicka { display: flex; align-items: center; gap: 8px; padding: 2px 14px 6px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+    .odjezd { font-size: 30px; font-weight: 800; }
+    .odjezd-en { font-size: 18px; font-weight: 400; color: rgba(255,255,255,0.7); margin-left: 4px; }
+    .akt { margin-left: auto; font-size: 11px; color: rgba(255,255,255,0.6); display: flex; align-items: center; gap: 5px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #00e676; flex-shrink: 0; }
+
+    .header {
+      display: grid;
+      grid-template-columns: 78px 110px 130px 60px 1fr 160px 58px;
+      padding: 4px 14px; background: rgba(0,0,0,0.2); gap: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .hcol { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: .6px; }
+    .hcol small { display: block; font-size: 9px; font-weight: 400; color: rgba(255,255,255,0.35); text-transform: none; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 78px 110px 130px 60px 1fr 160px 58px;
+      padding: 8px 14px; border-bottom: 1px solid rgba(255,255,255,0.07);
+      gap: 6px; align-items: center;
+    }
+    .row:nth-child(even) { background: rgba(0,0,0,0.14); }
+    .row.zpozden { background: rgba(120,0,0,0.4) !important; }
+
+    .rc { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .rz { font-size: 16px; font-weight: 700; line-height: 1.3; }
+    .rz.male { color: #ffee58; }
+    .rz.velke { color: #ff5252; }
+    .rz small { font-size: 12px; }
+    .rv { font-size: 13px; font-weight: 700; }
+    .rv span { opacity: 0.5; font-weight: 400; font-size: 11px; }
+    .rl { font-size: 16px; font-weight: 900; }
+    .rd { font-size: 16px; font-weight: 800; text-transform: uppercase; }
+    .rp { font-size: 10px; color: rgba(255,255,255,0.72); line-height: 1.35; }
+    .rk { text-align: center; }
+    .kbox { display: inline-block; background: #f0c000; color: #002060; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 3px; font-size: 14px; font-weight: 900; }
+    .kdash { color: rgba(255,255,255,0.3); font-size: 16px; }
+
+    .legenda {
+      position: absolute;
+      bottom: 10px; right: 10px;
+      background: rgba(0,0,0,0.5);
+      color: #fff;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+<div class="tablet">
+  <div class="top"><div class="clock" id="clock">18:29:14</div></div>
+
+  <div class="hlavicka">
+    <div><span class="odjezd">Odjezd</span><span class="odjezd-en">/ Departure</span></div>
+    <div class="akt"><span class="dot"></span> Aktualizováno 18:27:41</div>
+  </div>
+
+  <div class="header">
+    <div class="hcol">Pravidelný<small>Time</small></div>
+    <div class="hcol">Zpoždění<small>Delay</small></div>
+    <div class="hcol">Vlak<small>Train</small></div>
+    <div class="hcol">Linka<small>Line</small></div>
+    <div class="hcol">Cíl<small>Destination</small></div>
+    <div class="hcol">Přes<small>via</small></div>
+    <div class="hcol" style="text-align:center">Kolej<small>Track</small></div>
+  </div>
+
+  <div class="row zpozden">
+    <div class="rc">18:29</div>
+    <div class="rz velke">18:39<br><small>(+10')</small></div>
+    <div class="rv">R 1173 <span>/ ARR</span></div>
+    <div class="rl">R26</div>
+    <div class="rd">Praha hl.n.</div>
+    <div class="rp">Březnice, Příbram, Jince, Lochovice, Zdice, Beroun</div>
+    <div class="rk"><div class="kbox">2</div></div>
+  </div>
+
+  <div class="row zpozden">
+    <div class="rc">18:29</div>
+    <div class="rz male">18:34<br><small>(+5')</small></div>
+    <div class="rv">Os 7958 <span>/ ČD</span></div>
+    <div class="rl">S66</div>
+    <div class="rd">Protivín</div>
+    <div class="rp">Čimelice, Vráž u Písku, Číčová, Písek</div>
+    <div class="rk"><div class="kbox">3</div></div>
+  </div>
+
+  <div class="row">
+    <div class="rc">19:29</div>
+    <div class="rz"></div>
+    <div class="rv">R 1174 <span>/ ARR</span></div>
+    <div class="rl">R26</div>
+    <div class="rd">České Budějovice</div>
+    <div class="rp">Čimelice, Číčová, Písek</div>
+    <div class="rk"><span class="kdash">–</span></div>
+  </div>
+
+  <div class="row">
+    <div class="rc">19:29</div>
+    <div class="rz"></div>
+    <div class="rv">Os 7957 <span>/ ČD</span></div>
+    <div class="rl">S66</div>
+    <div class="rd">Březnice</div>
+    <div class="rp">Myslín, Dobrá Voda u Březnice</div>
+    <div class="rk"><span class="kdash">–</span></div>
+  </div>
+
+  <div class="row">
+    <div class="rc">20:29</div>
+    <div class="rz"></div>
+    <div class="rv">Os 7960 <span>/ ČD</span></div>
+    <div class="rl">S66</div>
+    <div class="rd">Protivín</div>
+    <div class="rp">Čimelice, Vráž u Písku, Číčová, Písek, Putim</div>
+    <div class="rk"><span class="kdash">–</span></div>
+  </div>
+
+  <div class="row">
+    <div class="rc">22:59</div>
+    <div class="rz"></div>
+    <div class="rv">Os 7961 <span>/ ČD</span></div>
+    <div class="rl">S66</div>
+    <div class="rd">Březnice</div>
+    <div class="rp">Myslín, Dobrá Voda u Březnice</div>
+    <div class="rk"><span class="kdash">–</span></div>
+  </div>
+</div>
+
+<div class="legenda">
+  Modrá plocha = přesná fyzická velikost<br>
+  Honor Pad X8a 11" (890 × 557 px @ 96 DPI)<br>
+  Zelená = zbytek tvého monitoru
+</div>
+
+<script>
+  setInterval(function() {
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString('cs-CZ');
+  }, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mirovice – Odjezdy</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1565c0;
+      color: #fff;
+      font-family: 'Open Sans', Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── TOP BAR (hodiny) ── */
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      padding: 6px 20px 0;
+    }
+    #clock {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── HLAVIČKA ── */
+    .hlavicka {
+      display: flex;
+      align-items: center;
+      padding: 4px 20px 10px;
+      gap: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    .vlak-ikona {
+      font-size: 32px;
+      line-height: 1;
+    }
+    .odjezd-text {
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: .5px;
+    }
+    .odjezd-en {
+      font-size: 32px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.75);
+      margin-left: 6px;
+    }
+    .hlavicka-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+    }
+    #status-dot { width: 8px; height: 8px; border-radius: 50%; background: #00e676; display: inline-block; }
+    #status-dot.error { background: #ff1744; }
+    #status-dot.loading { background: #ffea00; animation: blink 1s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+    /* ── MIMOŘÁDNOST ── */
+    #banner { display: none; background: #b71c1c; padding: 8px 20px; font-size: 13px; font-weight: 600; letter-spacing: .3px; }
+
+
+    /* ── ZÁHLAVÍ SLOUPCŮ ── */
+    .col-header {
+      display: grid;
+      grid-template-columns: 105px 150px 170px 80px 1fr 200px 80px;
+      padding: 6px 20px;
+      background: rgba(0,0,0,0.15);
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+      gap: 8px;
+    }
+    .col-header div {
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.8);
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      line-height: 1.2;
+    }
+    .col-header div small {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.5);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    /* ── ŘÁDKY SPOJŮ ── */
+    .spoj {
+      display: grid;
+      grid-template-columns: 105px 150px 170px 80px 1fr 200px 80px;
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      align-items: center;
+      gap: 8px;
+      transition: background .1s;
+    }
+    .spoj:nth-child(odd)  { background: rgba(255,255,255,0.06); }
+    .spoj:nth-child(even) { background: rgba(0,0,0,0.18); }
+    .spoj:hover { background: rgba(255,255,255,0.12); }
+    .spoj.zpozden { background: rgba(120,0,0,0.45) !important; }
+    .spoj.zpozden:nth-child(even) { background: rgba(100,0,0,0.55) !important; }
+    .spoj.zruseno { opacity: .6; background: rgba(60,0,80,0.4) !important; }
+    .spoj.zruseno { opacity: .6; }
+
+    /* Pravidelný čas */
+    .s-cas {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Zpoždění */
+    .s-zpozd {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .vcas  { color: #69f0ae; }
+    .male  { color: #ffee58; }
+    .velke { color: #ff5252; }
+    .zrus  { color: #ff5252; font-size: 14px; font-weight: 800; letter-spacing: 1px; }
+
+    /* Vlak */
+    .s-vlak {
+      font-size: 17px;
+      color: rgba(255,255,255,0.9);
+      line-height: 1.3;
+    }
+    .s-vlak strong { color: #fff; font-weight: 800; font-size: 18px; }
+
+    /* Linka */
+    .s-linka {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fff;
+    }
+
+    /* Cíl */
+    .s-cil {
+      font-size: 26px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Přes */
+    .s-pres {
+      font-size: 15px;
+      color: rgba(255,255,255,0.8);
+      line-height: 1.4;
+    }
+
+    /* Nástupiště */
+    .s-nastupiste {
+      text-align: center;
+    }
+    .nastupiste-box {
+      display: inline-block;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      min-width: 44px;
+      text-align: center;
+    }
+    .nastupiste-prazdne {
+      font-size: 16px;
+      color: rgba(255,255,255,0.3);
+    }
+
+    /* Prázdný stav */
+    .prazdny {
+      text-align: center;
+      padding: 60px 20px;
+      color: rgba(255,255,255,0.4);
+    }
+    .prazdny p { font-size: 18px; text-transform: uppercase; letter-spacing: 2px; margin-top: 16px; }
+
+    
+
+    @media (max-width: 768px) {
+      .col-header, .spoj {
+        grid-template-columns: 70px 70px 120px 1fr 60px;
+      }
+      .col-header div:nth-child(6), .s-pres,
+      .col-header div:nth-child(4), .s-linka { display: none; }
+      .s-cas { font-size: 22px; }
+      .s-cil { font-size: 18px; }
+    }
+    @keyframes blink-row {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.12; }
+    }
+    .spoj.bliká { animation: blink-row 0.8s step-end infinite !important; }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div id="clock">--:--</div>
+</div>
+
+<div class="hlavicka">
+
+  <div>
+    <span class="odjezd-text">Odjezd</span>
+    <span class="odjezd-en">/ Departure</span>
+
+  </div>
+  <div class="hlavicka-right">
+    <span id="status-dot" class="loading"></span>
+    <span id="update-time">Načítám…</span>
+  </div>
+</div>
+
+<div id="banner-mim" style="display:none;background:#b71c1c;border-bottom:2px solid #ff5252;padding:10px 20px;font-size:15px;font-weight:600"><strong style="color:#ffcdd2;margin-right:8px;letter-spacing:1px">⚠ MIMOŘÁDNOST:</strong><span id="banner-mim-text"></span></div><div id="banner-info" style="display:none;background:#0d47a1;border-bottom:2px solid #4fa8e8;padding:10px 20px;font-size:15px;font-weight:600"><strong style="color:#bbdefb;margin-right:8px;letter-spacing:1px">ℹ INFO:</strong><span id="banner-info-text"></span></div>
+
+<div class="col-header">
+  <div>Pravidelný<small>Time</small></div>
+  <div>Zpoždění<small>Delay</small></div>
+  <div>Vlak<small>Train</small></div>
+  <div>Linka<small>Line</small></div>
+  <div>Cíl<small>Destination</small></div>
+  <div>přes<small>via</small></div>
+  <div style="text-align:center">Kolej<small>Track</small></div>
+</div>
+
+<div id="spoje-container">
+  <div class="prazdny"><p>Načítám data…</p></div>
+</div>
+
+
+
+<script>
+  function updateClock() {
+    document.getElementById("clock").textContent = new Date().toLocaleTimeString("cs-CZ");
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function formatVlak(vlak) {
+    // "R 1173ARR" → "R 1173 / ARR", "Os 7954ČD" → "Os 7954 / ČD"
+    var m = vlak.match(/^([A-Za-zá-žÁ-Ž]+\s*\d+)\s*([A-Za-zÁ-Ž]+)$/);
+    if (m) {
+      return '<strong>' + m[1] + '</strong> <span style="opacity:0.55;font-size:14px">/ ' + m[2] + '</span>';
+    }
+    return '<strong>' + vlak + '</strong>';
+  }
+
+  function linkaHTML(vlak, linka) {
+    // GRAPP vraci linku primo
+    if (linka) return "<b>" + linka + "</b>";
+    // Fallback
+    var v = vlak.trim();
+    if (/^Os/i.test(v)) return "<b>S66</b>";
+    if (/^R\s/i.test(v)) return "<b>R26</b>";
+    return "";
+  }
+
+  function casRealHTML(spoj) {
+    if (spoj.zruseno) return '<span class="zrus">ZRUŠENO</span>';
+    if (spoj.zpozdeniMin === 0) return '';
+    const cls = spoj.zpozdeniMin <= 5 ? "male" : "velke";
+    return '<span class="' + cls + '">' + (spoj.casReal || spoj.cas) + '</span><br><span class="' + cls + '" style="font-size:14px;font-weight:700">(+' + spoj.zpozdeniMin + "')</span>";
+  }
+
+  function vypoctiOdjezdMin(spoj) {
+    const cas = (spoj.casReal && /^\d{1,2}:\d{2}$/.test(spoj.casReal)) ? spoj.casReal : spoj.cas;
+    const parts = cas.split(":").map(Number);
+    const ted = new Date();
+    let diff = (parts[0] * 60 + parts[1]) - (ted.getHours() * 60 + ted.getMinutes());
+    if (diff < -120) diff += 1440;
+    return diff;
+  }
+
+  function renderSpoje(spoje) {
+    const container = document.getElementById("spoje-container");
+    if (!spoje || spoje.length === 0) {
+      container.innerHTML = '<div class="prazdny"><p>Žádné spoje v nejbližší době</p></div>';
+      return;
+    }
+    container.innerHTML = spoje.map(function(s) {
+      const casReal = (s.casReal && /^\d{1,2}:\d{2}$/.test(s.casReal)) ? s.casReal : s.cas;
+      const rowClass = s.zruseno ? "zruseno" : s.zpozdeniMin > 0 ? "zpozden" : "";
+      const nastupiste = (s.kolej && s.kolej !== "-")
+        ? '<div class="nastupiste-box">' + s.kolej + '</div>'
+        : '<div class="nastupiste-prazdne">–</div>';
+      return '<div class="spoj ' + rowClass + '" data-cas="' + s.cas + '" data-casreal="' + casReal + '">'
+        + '<div class="s-cas">' + s.cas + '</div>'
+        + '<div class="s-zpozd">' + casRealHTML(s) + '</div>'
+        + '<div class="s-vlak">' + formatVlak(s.vlak) + '</div>'
+        + '<div class="s-linka">' + linkaHTML(s.vlak, s.linka) + '</div>'
+        + '<div class="s-cil">' + s.stanice + '</div>'
+        + '<div class="s-pres">' + (s.pres || "") + '</div>'
+        + '<div class="s-nastupiste">' + nastupiste + '</div>'
+        + '</div>';
+    }).join("");
+  }
+
+  async function nactiData() {
+    const dot = document.getElementById("status-dot");
+    dot.className = "loading";
+    try {
+      const res = await fetch("/api/vse");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      renderSpoje(data.odjezdy || []);
+      const zpravy = data.zpravy || [];
+      const mim = zpravy.filter(z => z.typ === "mimoradnost");
+      const inf = zpravy.filter(z => z.typ === "info");
+      const bannerMim = document.getElementById("banner-mim");
+      const bannerInfo = document.getElementById("banner-info");
+      if (mim.length > 0) {
+        document.getElementById("banner-mim-text").textContent = mim.map(z => z.text).join(" · ");
+        bannerMim.style.display = "block";
+      } else { bannerMim.style.display = "none"; }
+      if (inf.length > 0) {
+        document.getElementById("banner-info-text").textContent = inf.map(z => z.text).join(" · ");
+        bannerInfo.style.display = "block";
+      } else { bannerInfo.style.display = "none"; }
+      dot.className = data.chyba ? "error" : "";
+      const cas = data.aktualizovano ? new Date(data.aktualizovano).toLocaleTimeString("cs-CZ") : "-";
+      document.getElementById("update-time").textContent = "Aktualizováno " + cas;
+    } catch(err) {
+      dot.className = "error";
+      document.getElementById("update-time").textContent = "Chyba připojení";
+    }
+  }
+
+  nactiData();
+  setInterval(nactiData, 30000);
+
+  // Každou sekundu zkontroluj blikání
+  setInterval(function() {
+    const ted = new Date();
+    const tedMin = ted.getHours() * 60 + ted.getMinutes();
+    document.querySelectorAll(".spoj").forEach(function(row) {
+      // Použijeme data atributy - spolehlivé a přesné
+      const casReal = row.dataset.casreal || row.dataset.cas || "";
+      if (!casReal) return;
+      const parts = casReal.split(":").map(Number);
+      if (parts.length < 2) return;
+      let diff = (parts[0] * 60 + parts[1]) - tedMin;
+      if (diff < -120) diff += 1440;
+      const zruseno = row.classList.contains("zruseno");
+      if (!zruseno && diff >= 0 && diff <= 1) {
+        row.classList.add("bliká");
+      } else {
+        row.classList.remove("bliká");
+      }
+    });
+  }, 1000);
+</script>
+</body>
+</html>

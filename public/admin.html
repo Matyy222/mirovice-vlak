@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Správa zpráv – Mirovice</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0e1a2b; color: #fff; font-family: Arial, sans-serif; min-height: 100vh; }
+
+    /* Hlavička SŽ styl */
+    .sz-header {
+      background: #e8420a;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      height: 64px;
+    }
+    .sz-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sz-logo-icon {
+      width: 40px;
+      height: 40px;
+    }
+    .sz-logo-text {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .5px;
+      line-height: 1.2;
+      color: #fff;
+    }
+    .sz-logo-text small {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      opacity: .85;
+    }
+    .sz-header-title {
+      margin-left: auto;
+      font-size: 13px;
+      color: rgba(255,255,255,0.8);
+      font-weight: 600;
+      letter-spacing: .5px;
+    }
+
+    /* Podnadpis */
+    .sz-subheader {
+      background: #162236;
+      border-bottom: 1px solid #1e3050;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sz-stanice {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .sz-stanice-sub {
+      font-size: 12px;
+      color: #6090c0;
+      margin-left: 4px;
+    }
+
+    /* Obsah */
+    .sz-content {
+      max-width: 600px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    .sz-card {
+      background: #162236;
+      border: 1px solid #1e3050;
+      border-radius: 6px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .sz-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #e8420a;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1e3050;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: #6090c0;
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: #0e1a2b;
+      border: 1px solid #2a4060;
+      border-radius: 4px;
+      color: #fff;
+      font-size: 14px;
+      padding: 10px 12px;
+      outline: none;
+      font-family: Arial, sans-serif;
+      margin-bottom: 14px;
+    }
+    input:focus, textarea:focus { border-color: #e8420a; }
+    textarea { resize: vertical; min-height: 80px; margin-bottom: 8px; }
+
+    .hint { font-size: 11px; color: #4a6a8a; margin-bottom: 16px; }
+
+    /* Typ tlačítka */
+    .typ-btns { display: flex; gap: 8px; margin-bottom: 16px; }
+    .typ-btn {
+      flex: 1; padding: 10px; border-radius: 4px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      border: 1px solid transparent; transition: all .15s; text-align: center;
+    }
+    .typ-btn.mimoradnost { background: #2a0a0a; color: #ff6040; border-color: #4a1a0a; }
+    .typ-btn.mimoradnost.active { background: #e8420a; color: #fff; border-color: #e8420a; }
+    .typ-btn.info { background: #0a1a2a; color: #60a8e0; border-color: #1a3a5a; }
+    .typ-btn.info.active { background: #1a5a9a; color: #fff; border-color: #1a5a9a; }
+
+    .sz-btn {
+      width: 100%; padding: 12px; border-radius: 4px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      border: none; margin-bottom: 8px; transition: all .15s;
+    }
+    .sz-btn-primary { background: #e8420a; color: #fff; }
+    .sz-btn-primary:hover { background: #ff5520; }
+    .sz-btn-secondary { background: #162236; color: #60a8e0; border: 1px solid #2a4060; }
+    .sz-btn-secondary:hover { background: #1e3050; }
+
+    .status {
+      padding: 10px 14px; border-radius: 4px;
+      font-size: 13px; display: none; margin-top: 10px;
+    }
+    .status.ok { background: #0a2a1a; color: #40d060; border: 1px solid #1a5a2a; }
+    .status.err { background: #2a0a0a; color: #ff6040; border: 1px solid #5a1a0a; }
+
+    /* Aktuální zprávy */
+    .zprava {
+      padding: 12px 14px; border-radius: 4px;
+      margin-bottom: 8px; display: flex;
+      align-items: flex-start; gap: 10px;
+    }
+    .zprava.mimoradnost { background: #2a0e0a; border: 1px solid #5a1a0a; }
+    .zprava.info { background: #0a1e3a; border: 1px solid #1a3a6a; }
+    .zprava-badge {
+      font-size: 10px; font-weight: 700; padding: 2px 8px;
+      border-radius: 2px; white-space: nowrap; letter-spacing: .5px;
+    }
+    .zprava.mimoradnost .zprava-badge { background: #e8420a; color: #fff; }
+    .zprava.info .zprava-badge { background: #1a5a9a; color: #fff; }
+    .zprava-text { flex: 1; font-size: 14px; color: #d0e0f0; line-height: 1.4; }
+    .zprava-del {
+      background: none; border: none; color: #e8420a;
+      font-size: 20px; cursor: pointer; padding: 0; line-height: 1; flex-shrink: 0;
+    }
+    .prazdna { color: #4a6a8a; font-size: 13px; font-style: italic; }
+  </style>
+</head>
+<body>
+
+<div class="sz-header">
+  <div class="sz-logo">
+    <svg class="sz-logo-icon" viewBox="0 0 40 40" fill="none">
+      <rect width="40" height="40" fill="#e8420a"/>
+      <path d="M8 20 L20 8 L32 20 L20 32 Z" fill="white" opacity="0.9"/>
+      <rect x="16" y="16" width="8" height="8" fill="#e8420a"/>
+    </svg>
+    <div class="sz-logo-text">
+      Správa železnic
+      <small>státní organizace</small>
+    </div>
+  </div>
+  <div class="sz-header-title">Správa zpráv na tabuli</div>
+</div>
+
+<div class="sz-subheader">
+  <span class="sz-stanice">Mirovice</span>
+  <span class="sz-stanice-sub">· Odjezdová tabule</span>
+</div>
+
+<div class="sz-content">
+
+  <div class="sz-card">
+    <div class="sz-card-title">Přidat zprávu</div>
+
+    <label>Heslo</label>
+    <input type="password" id="heslo" placeholder="Zadej heslo…"/>
+
+    <label>Typ zprávy</label>
+    <div class="typ-btns">
+      <div class="typ-btn mimoradnost active" id="btn-mim" onclick="vyberTyp('mimoradnost')">⚠ Mimořádnost</div>
+      <div class="typ-btn info" id="btn-info" onclick="vyberTyp('info')">ℹ Info</div>
+    </div>
+
+    <label>Text zprávy</label>
+    <textarea id="text" placeholder="Např: Vlak R 1169 nejede z důvodu technické závady…"></textarea>
+    <div class="hint">Text se okamžitě zobrazí na tabuli na nádraží.</div>
+
+    <button class="sz-btn sz-btn-primary" onclick="pridej()">Zobrazit na tabuli</button>
+    <button class="sz-btn sz-btn-secondary" onclick="smazVse()">Smazat všechny zprávy</button>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="sz-card">
+    <div class="sz-card-title">Aktuálně zobrazeno</div>
+    <div id="aktualni-list"><div class="prazdna">Načítám…</div></div>
+  </div>
+
+</div>
+
+<script>
+  let aktivniTyp = "mimoradnost";
+
+  function vyberTyp(typ) {
+    aktivniTyp = typ;
+    document.getElementById("btn-mim").classList.toggle("active", typ === "mimoradnost");
+    document.getElementById("btn-info").classList.toggle("active", typ === "info");
+  }
+
+  function zobrazStatus(text, ok) {
+    const el = document.getElementById("status");
+    el.textContent = text;
+    el.className = "status " + (ok ? "ok" : "err");
+    el.style.display = "block";
+    setTimeout(() => el.style.display = "none", 3000);
+  }
+
+  async function nactiZpravy() {
+    try {
+      const r = await fetch("/admin/zpravy");
+      const d = await r.json();
+      const list = document.getElementById("aktualni-list");
+      if (!d.zpravy || d.zpravy.length === 0) {
+        list.innerHTML = '<div class="prazdna">Žádné aktivní zprávy</div>';
+        return;
+      }
+      list.innerHTML = d.zpravy.map((z, i) => `
+        <div class="zprava ${z.typ}">
+          <span class="zprava-badge">${z.typ === "mimoradnost" ? "⚠ MIMOŘÁDNOST" : "ℹ INFO"}</span>
+          <span class="zprava-text">${z.text}</span>
+          <button class="zprava-del" onclick="smazJednu(${i})" title="Smazat">×</button>
+        </div>
+      `).join("");
+    } catch(e) {}
+  }
+
+  async function pridej() {
+    const heslo = document.getElementById("heslo").value;
+    const text = document.getElementById("text").value.trim();
+    if (!heslo) { zobrazStatus("Zadej heslo!", false); return; }
+    if (!text) { zobrazStatus("Zadej text zprávy!", false); return; }
+    try {
+      const r = await fetch("/admin/zpravy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ heslo, text, typ: aktivniTyp })
+      });
+      const d = await r.json();
+      if (r.ok) {
+        zobrazStatus("Zpráva zobrazena na tabuli ✓", true);
+        document.getElementById("text").value = "";
+        nactiZpravy();
+      } else { zobrazStatus(d.chyba || "Chyba", false); }
+    } catch(e) { zobrazStatus("Chyba připojení", false); }
+  }
+
+  async function smazJednu(index) {
+    const heslo = document.getElementById("heslo").value;
+    if (!heslo) { zobrazStatus("Zadej heslo!", false); return; }
+    try {
+      const r = await fetch("/admin/zpravy/" + index, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ heslo })
+      });
+      if (r.ok) { nactiZpravy(); zobrazStatus("Zpráva smazána ✓", true); }
+      else { const d = await r.json(); zobrazStatus(d.chyba || "Chyba", false); }
+    } catch(e) { zobrazStatus("Chyba připojení", false); }
+  }
+
+  async function smazVse() {
+    const heslo = document.getElementById("heslo").value;
+    if (!heslo) { zobrazStatus("Zadej heslo!", false); return; }
+    try {
+      const r = await fetch("/admin/zpravy", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ heslo })
+      });
+      if (r.ok) { nactiZpravy(); zobrazStatus("Vše smazáno ✓", true); }
+      else { const d = await r.json(); zobrazStatus(d.chyba || "Chyba", false); }
+    } catch(e) { zobrazStatus("Chyba připojení", false); }
+  }
+
+  vyberTyp("mimoradnost");
+  nactiZpravy();
+  setInterval(nactiZpravy, 10000);
+</script>
+</body>
+</html>
